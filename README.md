@@ -18,6 +18,8 @@ scripts/play-rotwk.sh
 It copies your games, asks for your CD keys and adds them to Applications.
 `scripts/install.sh --uninstall` removes everything.
 
+Already have it running and want it on a friend's Mac too? Follow [Setting up a second Mac](docs/SECOND-MAC.md).
+
 I used to play this over LAN with my brothers. You still can, with friends on a Mac or a PC:
 [MULTIPLAYER.md](MULTIPLAYER.md).
 

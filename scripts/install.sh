@@ -255,6 +255,9 @@ options_ini() {  # options_ini <user data dir> <HeatEffects yes|no>
     "UseEAX3 = no" "VoiceVolume = 70.000000" > "$d/Options.ini"
   echo "Options.ini: UltraHigh, $res"
 }
+# is this dinput8.dll our game patch?
+ours() { [[ -f "$1" ]] && grep -aq "gamepatch proxy dinput8.dll for RotWK" "$1"; }
+KEEP_PATCH=0   # 1: this run copied a RotWK that already has the game patch (docs/SECOND-MAC.md)
 install_game() {  # install_game <dir name> <source> <reg file> <registry key name> <on|off: 4 GB> <exes...>
   local name=$1 src=$2 reg=$3 key=$4 laa=$5; shift 5
   local dst="$PFX/$EA/$name"
@@ -265,6 +268,7 @@ install_game() {  # install_game <dir name> <source> <reg file> <registry key na
     cp -cR "$src" "$dst.part" 2>/dev/null || { rm -rf "$dst.part"; cp -R "$src" "$dst.part"; }
     find "$dst.part" -maxdepth 1 -name '*.dmp' -delete   # crash dumps from the source install
     mv "$dst.part" "$dst"
+    [[ "$name" == RotWK && -f "$dst/gamepatch.ini" ]] && ours "$dst/dinput8.dll" && KEEP_PATCH=1
   fi
   for b in "$dst"/(ini|INI|__patch202).big(N); do python3 "$BFME_ROOT/tools/neuter_gamelod.py" "$b" | tail -1; done
   local e; for e in "$@"; do python3 "$BFME_ROOT/tools/pe_laa.py" --$laa "$dst/$e" | sed "s|$dst/||"; done
@@ -290,8 +294,11 @@ if [[ -d "$G" ]]; then
   step "Game patch"
   exe="Z:${G//\//\\}\\lotrbfme2ep1.exe"   # t_misc.exe only reads the exe's bytes
   chk=$(WINEDEBUG=-all wine "$REL/gamepatch/t_misc.exe" "$exe" sites 2>&1 | grep '^\[1\]' || true)
-  if [[ "$chk" == *"8 of 8"* ]]; then
-    [[ -f "$G/dinput8.dll" ]] && ! grep -aq "gamepatch proxy dinput8.dll for RotWK" "$G/dinput8.dll" && cp -p "$G/dinput8.dll" "$G/dinput8.dll.orig"
+  if [[ "$chk" == *"8 of 8"* ]] && (( KEEP_PATCH )); then
+    # a LAN game needs the same build and settings as the Mac it was copied from, not the release's
+    echo "kept the one in your copied RotWK folder, so it matches the Mac it came from"
+  elif [[ "$chk" == *"8 of 8"* ]]; then
+    [[ -f "$G/dinput8.dll" ]] && ! ours "$G/dinput8.dll" && cp -p "$G/dinput8.dll" "$G/dinput8.dll.orig"
     cp "$REL/gamepatch/dinput8.dll" "$G/dinput8.dll"
     [[ -f "$G/gamepatch.ini" ]] || cp "$REL/gamepatch/gamepatch.ini" "$G/gamepatch.ini"
     echo "installed (scripts/game-patch.sh --revert removes it)"

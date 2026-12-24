@@ -41,16 +41,18 @@ build/          compiled helpers (lswin); logs/  game logs, harness captures, me
   (APFS clones, so no extra space on the same volume) and applies `tools/neuter_gamelod.py` and
   `tools/pe_laa.py` to the copies (4 GB on for RotWK, off for BFME2); writes the registry, the CD key (asked for; Enter
   generates one as the All-in-One Launcher does) and an `Options.ini` at the display's resolution;
-  installs the game patch if the RotWK exe matches every patch site; with `--buildings` (asked
+  installs the game patch if the RotWK exe matches every patch site (a RotWK folder copied with the
+  game patch in it keeps its own, so a second Mac matches the first: [SECOND-MAC.md](SECOND-MAC.md)); with `--buildings` (asked
   otherwise, default no) the release's building packs (`sagekit/pack.py`), each checked against
   the player's game first. `--buildings`/`--no-buildings` alone add or remove them on an existing
   install. `--status`; `--uninstall` takes the buildings out and moves the engine and prefix to a
   `.trash-*` folder. No winetricks: the games import only `d3dx9_27`, which the patched builtin provides.
-- `scripts/make-release.sh [--buildings [list]]` — packages the installed Wine fixes and the game patch as
+- `scripts/make-release.sh [--buildings [list] | --packs-from <version>]` — packages the installed Wine fixes and the game patch as
   `build/release/bfme-mac-fixes-<date>-<commit>.tar.gz` (the `--from` file), with `SOURCES.md`,
   `LICENSE`, `NOTICE` (LGPL terms for the Wine patches), `COPYING.LIB` and `SHA256SUMS`, and prints
   the `gh release create` line that publishes it.
-  Refuses if the engine's DLLs differ from the build tree. `--buildings` also stages each finished
+  Refuses if the engine's DLLs differ from the build tree (`build/wine-0022` when the engine has patch
+  0022). `--packs-from` carries an earlier release's building packs over unchanged. `--buildings` also stages each finished
   faction (dwarves, elves, men, goblins) and packs it as `bfme-mac-buildings-<faction>-<version>.tar.gz`,
   listed in the fixes file's `BUILDINGS` and in `SHA256SUMS-<version>`.
 - `scripts/play-bfme2.sh`, `scripts/play-rotwk.sh` — launch ([PLAYING.md](PLAYING.md)). `scripts/play-bfme2-dxvk.sh`
