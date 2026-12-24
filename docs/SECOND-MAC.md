@@ -88,7 +88,7 @@ Run this in the `bfme-mac` folder on both Macs. The lists must be the same, or y
 error when joining, or the game drifts out of sync:
 
 ```sh
-cd "prefixes/w10/drive_c/Program Files (x86)/Electronic Arts/RotWK" && shasum *sagekit-*.big lang/*sagekit*.big asset.dat '!!!!!!!!!!group-pack.big' dinput8.dll gamepatch.ini
+cd "prefixes/w10/drive_c/Program Files (x86)/Electronic Arts/RotWK" && shasum *sagekit-*.big lang/*sagekit*.big asset.dat ../BFME2/asset.dat '!!!!!!!!!!group-pack.big' dinput8.dll gamepatch.ini
 ```
 
 ## After you change anything
@@ -99,6 +99,7 @@ again. Copy these from your RotWK folder to the same place in theirs, then run t
 - every file with `sagekit` in its name, including the one in `lang`
 - `asset.dat` and `!!!!!!!!!!group-pack.big`
 - `dinput8.dll` and `gamepatch.ini`
+- `asset.dat` from your BFME2 folder too, into their BFME2 folder
 
 ## On a smaller Mac
 
